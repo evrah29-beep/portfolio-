@@ -1,5 +1,27 @@
 document.addEventListener("DOMContentLoaded", function() {
 
+    // Page reading progress (the portfolio scrolls vertically).
+    const progressTrack = document.getElementById('scrollProgress');
+    const progressBar = document.getElementById('scrollProgressBar');
+    if (progressTrack && progressBar) {
+        let progressFrame = 0;
+        const updateScrollProgress = function() {
+            if (progressFrame) return;
+            progressFrame = window.requestAnimationFrame(function() {
+                const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = scrollableHeight > 0
+                    ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight))
+                    : 0;
+                progressBar.style.transform = 'scaleX(' + progress + ')';
+                progressTrack.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+                progressFrame = 0;
+            });
+        };
+        window.addEventListener('scroll', updateScrollProgress, { passive: true });
+        window.addEventListener('resize', updateScrollProgress);
+        updateScrollProgress();
+    }
+
     // Theme toggle with a saved preference.
     const themeToggle = document.getElementById('themeToggle');
     let savedTheme = null;
